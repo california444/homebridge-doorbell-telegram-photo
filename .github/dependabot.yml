@@ -7,8 +7,12 @@ updates:
   open-pull-requests-limit: 10
   # One PR per group instead of one per package: every merged runtime update
   # triggers a release, so bundle them into at most one patch release a week.
-  # Major updates are not grouped and still arrive as separate PRs.
+  # Major updates are not grouped and still arrive as separate PRs, except
+  # for the semantic-release family, whose majors belong together.
   groups:
+    # Must stay first: a dependency goes into the first group it matches.
+    semantic-release:
+      patterns: ["semantic-release", "@semantic-release/*"]
     runtime:
       dependency-type: production
       update-types: [minor, patch]
