@@ -45,7 +45,7 @@ jobs:
     name: Telegram delivery (live)
     runs-on: ubuntu-latest
     # Separate job instead of part of the matrix: otherwise one message per
-    # Node version. Skipped for fork PRs, which cannot read the repo variables.
+    # Node version. Skipped for fork PRs, which cannot read the secrets.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
 
     steps:
@@ -62,8 +62,8 @@ jobs:
       - name: Send a real photo through the Telegram API
         env:
           TELEGRAM_LIVE_TEST: '1'
-          # Repository variables instead of secrets: Dependabot PRs do not see
-          # Actions secrets but do see vars. Price: vars are not masked in logs.
-          BOT_ID: ${{ vars.BOT_ID }}
-          CHAT_ID: ${{ vars.CHAT_ID }}
+          # Set both as Actions secrets and as Dependabot secrets: Dependabot PRs
+          # only see the latter. Never use vars here, they are not masked in logs.
+          BOT_ID: ${{ secrets.BOT_ID }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
         run: npm test
