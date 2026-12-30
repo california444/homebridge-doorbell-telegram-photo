@@ -1,15 +1,6 @@
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { platform } from 'node:os';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import pathToFfmpeg from 'ffmpeg-for-homebridge';
 import { Logging2 } from './platformAccessory.js';
-
-// Calculate the path to ffmpeg-for-homebridge similar to how the package does it
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const ffmpegBinary = platform() === 'win32' ? 'ffmpeg.exe' : 'ffmpeg';
-const ffmpegForHomebridgePath = resolve(__dirname, '..', 'node_modules', 'ffmpeg-for-homebridge', ffmpegBinary);
-const pathToFfmpeg = existsSync(ffmpegForHomebridgePath) ? ffmpegForHomebridgePath : undefined;
 
 export class Ffmpeg {
   private readonly log: Logging2;
@@ -29,7 +20,8 @@ export class Ffmpeg {
 
       this.log.debug('Snapshot command: ' + url + ' ' + ffmpegArgs, cameraName);
 
-      const path:string = /*ffmpegPath.ffmpeg_for_homebridge*/ pathToFfmpeg || 'ffmpeg';
+      // Undefined if the package has no binary for this platform.
+      const path:string = pathToFfmpeg || 'ffmpeg';
       this.log.debug(`Path to ffmpeg: ${path}`);
       const ffmpeg = spawn(path, ffmpegArgs.split(/\s+/), { env: process.env });
 
