@@ -15,13 +15,6 @@ export type Device = {
   chatIds:string[]
 }
 
-export interface Logging2 {
-  info(message: string, ...parameters: any[]): void;
-  warn(message: string, ...parameters: any[]): void;
-  error(message: string, ...parameters: any[]): void;
-  debug(message: string, ...parameters: any[]): void;
-}
-
 export function sendPictureToTelegram2(
   data: Buffer,
   chatId:string|number,

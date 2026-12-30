@@ -29,19 +29,6 @@ updates:
       applies-to: security-updates
       dependency-type: development
       update-types: [minor, patch]
-  ignore:
-    # v10 needs conventional-changelog-writer@9, but
-    # @semantic-release/release-notes-generator still ships writer@8.
-    # Lift this once the generator moves to writer@9.
-    - dependency-name: conventional-changelog-conventionalcommits
-      update-types: [version-update:semver-major]
-    # 8.73 declares an optional peer @typescript/native in
-    # ">=7.1.0-dev.20261009.1 || >=7.1.0-beta <7.1.0-dev". Our pinned 7.0.2
-    # does not match, so npm 10 (Node 22) pulls the daily 7.1.0-dev nightly,
-    # which is never in the lockfile, and `npm ci` fails. Lift this once
-    # @typescript/native 7.1.0 is stable and we can move to it.
-    - dependency-name: typescript-eslint
-      versions: [">=8.73.0"]
 - package-ecosystem: github-actions
   directory: "/"
   schedule:
