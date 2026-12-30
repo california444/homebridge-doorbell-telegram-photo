@@ -1,6 +1,6 @@
 /* eslint-disable no-useless-catch */
 import { fetchWithAuth, getSnapshot, sendPictureToTelegram2 } from '../src/platformAccessory.js';
-import type { Logging2 } from '../src/platformAccessory.js';
+import type { Logging } from 'homebridge';
 import { Ffmpeg } from '../src/ffmpeg.js';
 import type { Api, Message } from 'node-telegram-bot-api';
 
@@ -48,7 +48,7 @@ export default describe('Doorbell', () => {
   // tests/telegram.live.test.ts is the only one that sends real messages.
   const chatId = parseInt(process.env.CHAT_ID || '-1000000000000');
 
-  const logger: Logging2 = { ...console, debug: () => {} };
+  const logger = console as unknown as Logging;
 
   describe('test auth', () => {
     test('Digest Auth', async () => {

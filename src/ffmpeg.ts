@@ -1,12 +1,12 @@
 import { spawn } from 'node:child_process';
 import pathToFfmpeg from 'ffmpeg-for-homebridge';
-import { Logging2 } from './platformAccessory.js';
+import type { Logging } from 'homebridge';
 
 export class Ffmpeg {
-  private readonly log: Logging2;
+  private readonly log: Logging;
   snapshotPromise?: Promise<Buffer>;
 
-  constructor(log: Logging2) {
+  constructor(log: Logging) {
     this.log = log;
   }
 
