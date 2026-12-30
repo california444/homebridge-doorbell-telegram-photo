@@ -31,6 +31,14 @@ The plugin supports Basic Auth and Digest Auth and can extract the credentials f
   > -fflags nobuffer -flags low_delay -fflags discardcorrupt -analyzeduration 0 -probesize 2000 -rtsp_transport tcp -i rtsp://...
 - In Home App add an automation rule that triggers the switch of this plugin in case of an doorbell event
 
+## Matter
+
+The switch is also available with Matter if Matter is enabled for the bridge of this plugin in the Homebridge settings. Pair the bridge with the code Homebridge shows for it. Without Matter nothing changes.
+
+- The switch is shown as an outlet, because a Matter switch can only control other devices.
+- With HomeKit and Matter enabled the switch appears twice. Use only one of them in your automation, otherwise two pictures are sent.
+- The Matter switch is a new device for Apple Home, so the automation rule has to be set up again.
+
 ## Testing
 
 For the tests in `tests/` environment variables are used (e.g. Telegram `BOT_ID` and `CHAT_ID`).

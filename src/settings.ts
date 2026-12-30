@@ -7,3 +7,8 @@ export const PLATFORM_NAME = 'DoorbellTelegramPhoto';
  * This must match the name of your plugin as defined the package.json `name` property
  */
 export const PLUGIN_NAME = 'homebridge-doorbell-telegram-photo';
+
+/**
+ * Time in ms after which the switch goes back to off.
+ */
+export const RESET_DELAY = 1000;

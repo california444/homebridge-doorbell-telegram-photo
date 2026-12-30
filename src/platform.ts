@@ -1,5 +1,8 @@
-import type { API, Characteristic, DynamicPlatformPlugin, Logging, PlatformAccessory, PlatformConfig, Service } from 'homebridge';
-import { Device, DoorbellTelegramPhotoAccessory } from './platformAccessory.js';
+import type { API, Characteristic, DynamicPlatformPlugin, Logging, MatterAccessory, PlatformAccessory, PlatformConfig, Service } from 'homebridge';
+import { DoorbellMatterAccessory } from './matterAccessory.js';
+import { PhotoSender } from './photoSender.js';
+import type { Device } from './photoSender.js';
+import { DoorbellTelegramPhotoAccessory } from './platformAccessory.js';
 import { PLATFORM_NAME, PLUGIN_NAME } from './settings.js';
 
 /**
@@ -14,6 +17,8 @@ export class DoorbellTelegramPhoto implements DynamicPlatformPlugin {
   // this is used to track restored cached accessories
   public readonly accessories: Map<string, PlatformAccessory> = new Map();
   public readonly discoveredCacheUUIDs: string[] = [];
+  // Matter accessories of the last run
+  private readonly cachedMatterAccessories: Map<string, MatterAccessory> = new Map();
 
   constructor(
     public readonly log: Logging,
@@ -46,15 +51,24 @@ export class DoorbellTelegramPhoto implements DynamicPlatformPlugin {
     this.accessories.set(accessory.UUID, accessory);
   }
 
+  /**
+   * The same for Matter accessories. Only called if Matter is enabled for the bridge.
+   */
+  configureMatterAccessory(accessory: MatterAccessory) {
+    this.log.info('Loading Matter accessory from cache:', accessory.displayName);
+    this.cachedMatterAccessories.set(accessory.UUID, accessory);
+  }
+
   discoverDevices() {
     this.config.devices.forEach((device: Device) => {
 
       const uuid = this.api.hap.uuid.generate(device.botId+device.name);
+      const sender = new PhotoSender(this.log, this.config, device);
       const existingAccessory = this.accessories.get(uuid);
 
       if (existingAccessory) {
         this.log.info('Restoring existing accessory from cache:', existingAccessory.displayName);
-        new DoorbellTelegramPhotoAccessory(this, existingAccessory, device);
+        new DoorbellTelegramPhotoAccessory(this, existingAccessory, device.name, sender);
 
         // it is possible to remove platform accessories at any time using `api.unregisterPlatformAccessories`, e.g.:
         // remove platform accessories when no longer present
@@ -65,8 +79,12 @@ export class DoorbellTelegramPhoto implements DynamicPlatformPlugin {
         this.log.info('Adding new accessory:', device.name);
         const accessory = new this.api.platformAccessory(device.name, uuid);
         accessory.context.device = device;
-        new DoorbellTelegramPhotoAccessory(this, accessory, device);
+        new DoorbellTelegramPhotoAccessory(this, accessory, device.name, sender);
         this.api.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
+      }
+
+      if (this.api.matter) {
+        void new DoorbellMatterAccessory(this.api.matter, this.log, uuid, device.name, sender).register();
       }
 
       // push into discoveredCacheUUIDs
@@ -82,6 +100,21 @@ export class DoorbellTelegramPhoto implements DynamicPlatformPlugin {
         this.log.info('Removing existing accessory from cache:', accessory.displayName);
         this.api.unregisterPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
       }
+    }
+
+    void this.removeStaleMatterAccessories();
+  }
+
+  private async removeStaleMatterAccessories(): Promise<void> {
+    const stale = [...this.cachedMatterAccessories.values()].filter(({ UUID }) => !this.discoveredCacheUUIDs.includes(UUID));
+    if (!this.api.matter || stale.length === 0) {
+      return;
+    }
+    this.log.info('Removing existing Matter accessories from cache:', stale.map(({ displayName }) => displayName).join(', '));
+    try {
+      await this.api.matter.unregisterPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, stale);
+    } catch (error) {
+      this.log.error('Matter: could not remove accessories: ' + (error instanceof Error ? error.message : error));
     }
   }
 }

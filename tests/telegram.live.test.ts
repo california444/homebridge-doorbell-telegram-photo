@@ -1,4 +1,4 @@
-import { getSnapshot, sendPictureToTelegram2 } from '../src/platformAccessory.js';
+import { getSnapshot, sendPictureToTelegram2 } from '../src/photoSender.js';
 import { Api } from 'node-telegram-bot-api';
 
 const timeout = 20000;
