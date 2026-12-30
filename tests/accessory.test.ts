@@ -1,5 +1,5 @@
 /* eslint-disable no-useless-catch */
-import { fetchWithAuth, getSnapshot, sendPictureToTelegram2 } from '../src/platformAccessory.js';
+import { fetchWithAuth, getSnapshot, sendPictureToTelegram2 } from '../src/photoSender.js';
 import type { Logging } from 'homebridge';
 import { Ffmpeg } from '../src/ffmpeg.js';
 import type { Api, Message } from 'node-telegram-bot-api';
