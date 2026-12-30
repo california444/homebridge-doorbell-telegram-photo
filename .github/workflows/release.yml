@@ -32,6 +32,7 @@ jobs:
   ci:
     if: github.event_name == 'push'
     uses: ./.github/workflows/build.yml
+    secrets: inherit # BOT_ID and CHAT_ID for the live test
 
   release:
     needs: ci
